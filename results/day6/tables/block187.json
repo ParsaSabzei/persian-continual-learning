@@ -1,0 +1,101 @@
+{
+  "segments": [
+    {
+      "page_id": "644255",
+      "start": 0,
+      "last": 0,
+      "ends_eos": true
+    },
+    {
+      "page_id": "1573780",
+      "start": 1,
+      "last": 132,
+      "ends_eos": true
+    },
+    {
+      "page_id": "675566",
+      "start": 133,
+      "last": 322,
+      "ends_eos": true
+    },
+    {
+      "page_id": "1050788",
+      "start": 323,
+      "last": 476,
+      "ends_eos": true
+    },
+    {
+      "page_id": "380725",
+      "start": 477,
+      "last": 511,
+      "ends_eos": false
+    }
+  ],
+  "eos_positions": [
+    0,
+    132,
+    322,
+    476
+  ],
+  "four_eos_blocks": 12,
+  "starts_eos": [
+    187,
+    401,
+    437,
+    2052,
+    2342,
+    2508,
+    3239,
+    3242
+  ],
+  "shared": [
+    "fa187"
+  ],
+  "peaks": [
+    {
+      "replay": 0,
+      "step": 24,
+      "norm": 106.73517608642578,
+      "ids": [
+        "fa184",
+        "fa185",
+        "fa186",
+        "fa187",
+        "fa188",
+        "fa189",
+        "fa190",
+        "fa191"
+      ]
+    },
+    {
+      "replay": 10,
+      "step": 26,
+      "norm": 59.485233306884766,
+      "ids": [
+        "fa180",
+        "fa181",
+        "fa182",
+        "fa183",
+        "fa184",
+        "fa185",
+        "fa186",
+        "fa187"
+      ]
+    },
+    {
+      "replay": 20,
+      "step": 30,
+      "norm": 33.382843017578125,
+      "ids": [
+        "fa187",
+        "fa188",
+        "en45",
+        "fa189",
+        "en46",
+        "fa190",
+        "fa191",
+        "en47"
+      ]
+    }
+  ]
+}

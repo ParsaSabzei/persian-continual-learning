@@ -1,0 +1,71 @@
+{
+  "fa": {
+    "chunk_length": 32,
+    "matches": 68,
+    "chunks": 1024,
+    "fraction": 0.06640625,
+    "affected_blocks": [
+      0,
+      2,
+      4,
+      6,
+      14,
+      18,
+      19,
+      20,
+      25,
+      28,
+      32,
+      38,
+      39,
+      40,
+      48,
+      49,
+      52,
+      53,
+      56,
+      58,
+      59,
+      60,
+      61
+    ]
+  },
+  "fa_first784": {
+    "chunk_length": 32,
+    "matches": 42,
+    "chunks": 1024,
+    "fraction": 0.041015625,
+    "affected_blocks": [
+      0,
+      4,
+      19,
+      20,
+      32,
+      38,
+      39,
+      40,
+      48,
+      49,
+      52,
+      53,
+      56,
+      58,
+      59,
+      60
+    ]
+  },
+  "en": {
+    "chunk_length": 32,
+    "matches": 0,
+    "chunks": 1024,
+    "fraction": 0.0,
+    "affected_blocks": []
+  },
+  "en_first784": {
+    "chunk_length": 32,
+    "matches": 0,
+    "chunks": 1024,
+    "fraction": 0.0,
+    "affected_blocks": []
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "model_revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+  "dataset_revision": "b04c8d1ceb2f5cd4588862100d08de323dccfbaa",
+  "files": {
+    "fa.parquet": [
+      "20231101.fa/train-00000-of-00004.parquet",
+      "05f900d1af751cfea23d039d1c0d94261a531430b279e8d64fd8698eda76b73e"
+    ],
+    "en.parquet": [
+      "20231101.en/train-00000-of-00041.parquet",
+      "382e7f6f09e488b24793a7f7cfc659879d5a22da2cf2efec6491665f0c019677"
+    ],
+    "model/config.json": [
+      "config.json",
+      "479dcf0c5286339e41ad3992cd08ae88a467c4187587936248e2b7c96283484b"
+    ],
+    "model/tokenizer.json": [
+      "tokenizer.json",
+      "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+    ],
+    "model/model.safetensors": [
+      "model.safetensors",
+      "88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342"
+    ]
+  }
+}

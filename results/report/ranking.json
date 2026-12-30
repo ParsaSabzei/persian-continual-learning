@@ -1,0 +1,9 @@
+{
+  "auc": 0.9586206896551724,
+  "eos_auc": 0.9064039408866995,
+  "matched_wins": 138.0,
+  "matched_pairs": 166,
+  "later_rho": 0.049496336996336994,
+  "identical_harm": true,
+  "overlap": 8
+}

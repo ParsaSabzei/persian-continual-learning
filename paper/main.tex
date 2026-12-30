@@ -1,0 +1,300 @@
+% !TeX program = xelatex
+% Compile twice. All paths are relative to the project root.
+\RequirePackage{fix-cm}
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=22mm,headheight=24pt,headsep=13pt,footskip=27pt]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,graphicx,booktabs,xcolor,caption,fancyhdr,titlesec}
+\usepackage{microtype}
+\usepackage{hyperref}
+\setmainfont{Latin Modern Roman}
+\setsansfont[Path=fonts/,UprightFont=IBMPlexSans_400Regular.ttf,
+  BoldFont=IBMPlexSans_700Bold.ttf,ItalicFont=IBMPlexSans_400Regular_Italic.ttf,
+  BoldItalicFont=IBMPlexSans_700Bold_Italic.ttf,Scale=0.93]{IBMPlexSans_400Regular.ttf}
+\newfontface\displayface[Path=fonts/]{Lora_700Bold.ttf}
+\definecolor{navy}{HTML}{112E44}
+\definecolor{ink}{HTML}{152937}
+\definecolor{sea}{HTML}{006F68}
+\definecolor{slate}{HTML}{405B70}
+\definecolor{linegray}{HTML}{B9CAD1}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+ pdftitle={English Retention During Persian Continued Pretraining},
+ pdfauthor={Parsa Sabzei},pdfsubject={Replay and regularization for Qwen2.5-0.5B},bookmarksnumbered=true}
+\urlstyle{same}
+\graphicspath{{figures/}}
+\setlength\parindent{0pt}
+\setlength\parskip{4pt plus 1pt minus 1pt}
+\setlength\abovedisplayskip{5pt}
+\setlength\belowdisplayskip{5pt}
+\setlength\emergencystretch{1.7em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\running}[1]{\gdef\topic{#1}}
+\running{Overview}
+\newcommand{\smallcapslabel}[1]{{\sffamily\bfseries\fontsize{8.6}{10}\selectfont\addfontfeatures{LetterSpace=8}\MakeUppercase{#1}}}
+\fancyhead[L]{\color{navy}\smallcapslabel{Persian continued pretraining}}
+\fancyhead[R]{\color{sea}\smallcapslabel{\topic}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linegray}\leaders\hrule height .55pt\hfill}}
+\newcommand{\footleft}{{\sffamily\small\color{slate}Parsa Sabzei\quad\textperiodcentered\quad Independent research}}
+\newcommand{\footright}{{\sffamily\small\color{slate}December 2026\qquad\color{sea}\bfseries\thepage}}
+\fancyfoot[L]{\footleft}\fancyfoot[R]{\footright}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}\fancyfoot[L]{\footleft}\fancyfoot[R]{\footright}}
+\titleformat{\section}{\displayface\fontsize{18.5}{23}\selectfont\color{navy}}{\sffamily\bfseries\color{sea}\thesection}{.65em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{13}{16}\selectfont\color{navy}}{\color{sea}\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\DeclareCaptionFont{figtext}{\color{slate}\sffamily\fontsize{9.5}{12}\selectfont}
+\DeclareCaptionFont{figlabel}{\color{sea}\bfseries}
+\captionsetup{hypcap=false,font=figtext,labelfont=figlabel,labelsep=period,singlelinecheck=false,justification=raggedright,skip=4pt}
+\newcommand{\plot}[3][1]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}
+  \centering\includegraphics[width=#1\linewidth]{#2.pdf}
+  \captionof{figure}{#3}\label{fig:#2}\end{minipage}\par\addvspace{5pt}}
+\newcommand{\tabstyle}{\sffamily\fontsize{10.1}{12.5}\selectfont\color{navy}}
+\newcommand{\lead}[1]{{\sffamily\bfseries\color{navy}#1}\enspace}
+\newcommand{\fa}{\mathrm{FA}}\newcommand{\en}{\mathrm{EN}}
+\newcommand{\nextpage}[1]{\clearpage\running{#1}}
+\begin{document}
+\color{ink}
+\thispagestyle{first}
+\pdfbookmark[1]{Abstract}{abstract}
+{\color{sea}\smallcapslabel{Natural language processing}\hfill\smallcapslabel{Research report}}\par
+\vspace{1pt}{\color{sea}\hrule height 1.15pt}
+\vspace{14pt}
+{\displayface\color{navy}\fontsize{28}{33}\selectfont English Retention During\\Persian Continued Pretraining\par}
+\vspace{4pt}
+{\sffamily\fontsize{13}{16}\selectfont\color{slate}Replay and parameter regularization in Qwen2.5-0.5B\par}
+\vspace{8pt}
+{\sffamily\bfseries Parsa Sabzei}\quad{\sffamily\color{slate}Sharif University of Technology}\par
+\vspace{9pt}
+{\color{linegray}\hrule}\vspace{6pt}
+\begingroup\fontsize{10.6}{13.7}\selectfont
+\lead{Abstract}
+I studied how English next-token prediction changes when a multilingual language model continues pretraining on Persian Wikipedia. At a fixed budget of 2.01 million tokens, Persian-only training reduced Persian test perplexity by 37.07\% and raised English test perplexity by 1.69\%. Allocating 10\% of the budget to English reduced Persian and English test perplexity by 35.68\% and 6.05\%, respectively, and retained 95.28\% of the Persian-only reduction in negative log-likelihood. In exploratory validation experiments, elastic weight consolidation preserved 99.84\% of the Persian-only validation gain while using exclusively Persian optimizer batches. An early loss score ranked English blocks by risk of regression (validation AUROC 0.959). Giving high-risk training blocks three times the weight in the Fisher estimate, however, increased English validation loss by 0.00068 nats per target relative to uniform weighting. All estimates describe one training seed and one domain.\par\endgroup
+\vspace{5pt}{\color{linegray}\hrule}
+\plot{replay_test}{\textbf{Test perplexity relative to the base model.} Points show final checkpoints. Whiskers give paired 95\% article-bootstrap intervals. Negative values indicate improvement. The two panels use different scales.}
+\section{The cost of retaining English}
+English replay replaces some target-language training data with English examples. With a fixed token budget, every English example displaces Persian text. The practical question is how much Persian adaptation the model gives up to preserve its English predictions.
+
+Prior work on language adaptation found that similar target-language perplexities can conceal different downstream capabilities \cite{elhady}. I therefore use \emph{retention} narrowly, to mean preserving English Wikipedia next-token performance. The primary experiment compares three replay rates. The follow-up asks whether a penalty estimated from English examples can serve the same purpose while keeping all training batches in Persian.
+
+Replay optimizes the likelihood of observed English tokens throughout training. Elastic weight consolidation (EWC) uses English prefixes to estimate how sensitive the base distribution is to changes in the weights. This distinction motivates the final experiment, which tests whether poor early predictions identify the right examples to emphasize in a sensitivity estimate.
+
+\nextpage{Experimental design}
+\section{Experimental design}
+\subsection{Data and evaluation units}
+I used the base checkpoint of Qwen2.5-0.5B \cite{qwen} and the November 2023 Persian and English Wikipedia editions \cite{wiki}. For each language, I drew 20,000 candidate rows from the first shard, retained articles with 200--8,192 Unicode characters after cleaning, and excluded duplicate page identifiers and exact duplicate texts. I assigned whole articles to splits before tokenization.
+
+The tokenizer produces a continuous stream with an end-of-sequence (EOS) marker between articles. Each block contains 512 tokens, so the first token provides context and the remaining 511 serve as targets. Attention resets at block boundaries. An EOS marker within a block leaves earlier context visible. A block can span articles, and an article can span blocks.
+
+\begin{minipage}{\linewidth}
+\captionof{table}{\textbf{Packed data by language.} Training rows form the available pool. Replay determines how many rows a given run consumes. Diagnostics and validation use separate articles.}\label{tab:split}
+\tabstyle
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+ & Training & Diagnostics & Validation & Test\\\midrule
+Persian blocks & 3,920 & 8 & 64 & 128\\
+English blocks & 784 & 8 & 64 & 128\\
+Targets per language & Varies by run & 4,088 & 32,704 & 65,408\\
+\bottomrule
+\end{tabular*}
+\end{minipage}
+
+\subsection{Training under a fixed budget}
+Each full run started from the same pretrained weights. I updated all parameters for 490 steps with eight sequences per step, giving $490 \times 8 \times 512 = 2{,}007{,}040$ input tokens. Within each group of 40 sequences, the three schedules used 0, 4 or 8 English sequences. A shared shuffle made the English slots at 10\% a subset of those at 20\%.
+
+I trained on a laptop RTX 4060 using 8-bit AdamW, a learning rate of $10^{-5}$, weight decay of $0.01$ and gradient clipping at unit norm. BF16 autocasting, activation checkpointing and accumulation over eight single-sequence microbatches kept the run within device memory.
+
+\plot[.93]{training}{\textbf{Persian-only training.} The dark line averages the preceding 25 updates including the current one. The largest gradient norm was 106.74 at update 24, measured before clipping. The right panel uses a logarithmic vertical scale.}
+\subsection{Outcome definition}
+Let $T$ index scored positions, each with its own in-block prefix. Mean negative log-likelihood (NLL) and relative perplexity change are
+\begin{equation}
+ L(\theta)=-\frac{1}{|T|}\sum_{t\in T}\log p_\theta(x_t\mid x_{<t}),
+ \qquad
+ \Delta\mathrm{PPL}_{a,b}(\%)=100\left[\exp\{L_a-L_b\}-1\right].
+ \label{eq:ppl}
+\end{equation}
+I compare changes within each language to account for different corpora and tokenization.
+
+\nextpage{Replay results}
+\section{English replay under a fixed token budget}
+\subsection{The final checkpoint and the training trajectory}
+Persian validation NLL fell throughout training. English followed a different path. In the Persian-only run, English NLL fell from 2.8461 to 2.8105 by update 50, then rose to 2.8626. The English improvement at the first checkpoint would have led to the opposite conclusion from the final evaluation. All test comparisons use update 490.
+
+\plot{curves}{\textbf{Validation trajectories.} The dots mark evaluations on the same 64 blocks per language. The dotted line marks the base model. Both replay runs ended below the base English NLL.}
+
+\subsection{How much Persian adaptation was preserved?}
+For replay share $r$, I report the fraction of the Persian-only NLL reduction preserved on the same split. The base checkpoint and the trained 0\% run have different roles in this ratio.
+\begin{equation}
+ G(r) = \frac{L_{\fa}(\mathrm{base})-L_{\fa}(r)}
+                   {L_{\fa}(\mathrm{base})-L_{\fa}(0\%\ \mathrm{replay})}.
+ \label{eq:gain}
+\end{equation}
+\begin{minipage}{\linewidth}
+\captionof{table}{\textbf{Held-out test results.} NLL is in nats per target. Perplexity changes use the unadapted base. The last column reports Eq.~\eqref{eq:gain} as a percentage.}\label{tab:replay}
+\tabstyle
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Persian} & \multicolumn{2}{c}{English} & Persian gain\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Replay & NLL & PPL change & NLL & PPL change & retained\\\midrule
+Base & 2.36074 & --- & 2.66064 & --- & ---\\
+0\% & 1.89758 & $-37.07\%$ & 2.67735 & $+1.69\%$ & 100.00\%\\
+\textbf{10\%} & \textbf{1.91945} & $\mathbf{-35.68\%}$ & \textbf{2.59825} & $\mathbf{-6.05\%}$ & \textbf{95.28\%}\\
+20\% & 1.93206 & $-34.86\%$ & 2.57765 & $-7.96\%$ & 92.55\%\\
+\bottomrule
+\end{tabular*}
+\end{minipage}\par\smallskip
+
+\lead{From 0\% to 10\%.}
+Relative to Persian-only training, 10\% replay reduced English perplexity by 7.61\% (95\% interval, 6.50--8.88\% reduction) while increasing Persian perplexity by 2.21\% (1.68--2.77\% increase). These paired comparisons use the same test articles for both checkpoints.
+
+\lead{From 10\% to 20\%.}
+Increasing replay from 10\% to 20\% reduced English perplexity by another 2.04\% at a further 1.27\% Persian cost. Among the three rates, 10\% maximized Persian gain subject to English NLL staying at or below base. The 20\% run achieved the lowest English loss. The experiment leaves the smallest effective positive replay rate unresolved.
+
+\nextpage{Parameter regularization}
+\section{Keeping optimizer batches entirely Persian}
+Replay reduced the number of Persian examples seen during training. I next kept all 2,007,040 inputs Persian and penalized movement away from the initial parameters $\theta_0$. These experiments began after inspecting the replay test results. All further model comparisons use validation data unless explicitly marked otherwise.
+
+\subsection{A common objective for L2 and EWC}
+I compared an isotropic L2 penalty with diagonal elastic weight consolidation (EWC) \cite{kirkpatrick}. Both optimize the same form of objective,
+\begin{equation}
+ \mathcal{J}(\theta)=L_{\fa}(\theta)+
+ \frac{\lambda}{2}\sum_{i=1}^{d} W_i\,(\theta_i-\theta_{0,i})^2.
+ \label{eq:ewc}
+\end{equation}
+L2 sets $W_i=1$. EWC gives larger weights to coordinates for which the base model's predictive distribution is locally more sensitive on English contexts.
+
+I sampled 64 English training blocks. For each of the $m=511$ real prefixes in block $b$, I drew an independent label $\tilde y_{bt}$ from the base model. With $w_b$ denoting a block weight, the sampled gradient, diagonal estimate and normalized importance are
+\begin{align}
+ s_b &=-\frac{1}{\sqrt m}\sum_{t=1}^{m}
+ \nabla_\theta \log p_{\theta}(\tilde y_{bt}\mid x_{b,<t})\big|_{\theta=\theta_0},\\
+ \widehat F_i &= \frac{\sum_b w_b s_{b,i}^2}{\sum_b w_b},
+ \qquad W_i=\frac{\widehat F_i}{d^{-1}\sum_{j=1}^{d}\widehat F_j}.
+ \label{eq:estimate}
+\end{align}
+Conditional on the prefixes, independent score terms have mean zero, so cross terms cancel in expectation. Squaring the scaled block gradient estimates average token sensitivity with one backward pass per block. Uniform EWC uses $w_b=1$ throughout.
+
+\plot{regularization}{\textbf{Validation trade-offs.} Higher is better on the left and lower is better on the right. Replay runs provide context. EWC uses English data for Fisher estimation, so total data access and compute differ across methods.}
+\subsection{Choosing a penalty}
+At $\lambda=0.001$, EWC retained 99.84\% of the Persian validation gain. Mean English NLL fell by 0.00551 relative to base, though 29 of 64 blocks worsened. Increasing $\lambda$ to 0.003 preserved 99.51\% and reduced English NLL by 0.01077. L2 at 0.01 retained 96.50\% and reduced English NLL by 0.01716. L2 at 0.1 retained only 80.81\%. A comparison at matched Persian loss would require a finer sweep.
+
+\nextpage{Layer diagnostics}
+\section{What changes when a layer is restored?}
+\subsection{Local gradient agreement}
+At five checkpoints I computed separate Persian and English gradients on eight fixed diagnostic blocks per language. For Transformer layer $\ell$, let $g_{\fa,\ell}$ and $g_{\en,\ell}$ denote the two gradients before optimizer transformations. Their cosine is
+\begin{equation}
+ c_\ell=\frac{g_{\fa,\ell}^{\mathsf T}g_{\en,\ell}}
+ {\lVert g_{\fa,\ell}\rVert_2\,\lVert g_{\en,\ell}\rVert_2}.
+\end{equation}
+When $c_\ell<0$, a small Persian gradient descent step confined to that layer would raise diagnostic English loss to first order. AdamW updates all layers with momentum, coordinate scaling and weight decay, so the sign alone need not predict the final loss.
+
+\plot[.86]{gradients}{\textbf{Gradient cosine across 24 Transformer layers.} Rows mark optimizer updates within each replay condition. Orange indicates disagreement and green indicates agreement. Layer indices start at zero.}
+
+\subsection{A controlled swap at the final checkpoint}
+Layer 21 had a negative cosine at all five Persian-only checkpoints. Layer 2 had the largest mean Fisher weight among the 24 Transformer layers. Starting each time from the Persian-only endpoint, I restored one or both layers to their base values and evaluated the resulting network. Layers 3 and 23 provided additional comparisons.
+
+\plot[.96]{restore}{\textbf{Effect of restoring complete Transformer layers.} Changes use the unmodified Persian-only endpoint as the reference. Each swap includes attention, feed-forward and normalization parameters.}
+
+Restoring layer 21 lowered English NLL on 63 of 64 validation blocks and recovered 30.2\% of the mean English increase. Persian NLL rose by 0.00602. Adding layer 2 recovered only 0.00044 more English NLL and raised the Persian cost to 0.00939. Restoring layer 23 worsened both means. These effects depend on the surrounding trained weights.
+
+\nextpage{Prediction and intervention}
+\section{From early loss to a weighting rule}
+\subsection{A local approximation missed the sign of forgetting}
+For a block $b$ with loss $\ell_b$, I compared the actual change along the Persian-only displacement $\delta=\theta_{490}-\theta_0$ with its first-order approximation,
+\begin{equation}
+ \ell_b(\theta_0+a\delta)-\ell_b(\theta_0)
+ \ \approx\ a\,\nabla\ell_b(\theta_0)^{\mathsf T}\delta,
+ \qquad a\in\{0.1,1\}.
+\end{equation}
+This retrospective check uses 64 English training blocks disjoint from the Fisher sample. It uses the realized final weights, so it cannot by itself warn of a regression during training.
+
+\plot[.94]{projection}{\textbf{Predicted and observed changes on English probes.} The diagonal represents perfect prediction. Orange points worsened. The left panel interpolates weights, independently of training time.}
+
+At $a=0.1$, the mean absolute error was 0.00125 nats. At $a=1$, the correlation remained positive ($r=0.791$), yet all predictions were negative and 44 observed changes were positive. Predicting zero change gave lower mean absolute error than the linear model (0.04145 versus 0.14636).
+
+\subsection{A prospective score from a short pilot}
+I ran a separate 50-update Persian-only pilot and scored each of the 64 Fisher training blocks on its actual next tokens. I ranked the blocks by $r_b=\ell_b(\theta_{50}^{\mathrm{pilot}})-\ell_b(\theta_0)$ and gave the 16 largest values weight three in Eq.~\eqref{eq:estimate}. Seven worsened and nine improved relatively little. The selected quarter received half of the total block weight.
+
+I compared this vulnerability-weighted variant (VW-EWC) with uniform EWC and a control that tripled the weights of 16 random blocks. All used $\lambda=0.001$ and the same sampled labels. The shared pilot cost 204,800 additional inputs. I discarded its weights and optimizer before starting both new runs from base.
+
+\plot[.97]{weighting}{\textbf{VW-EWC minus each control on validation.} Negative values favor VW-EWC. Whiskers show paired 95\% intervals from groups of adjacent blocks. The worst-eight outcome is defined in Table~\ref{tab:weighted}.}
+
+\nextpage{Intervention results}
+\section{Identifying and protecting vulnerable examples}
+\subsection{What changed under reweighting?}
+The goal was to reduce both average English loss and the worst-eight change while preserving at least 99.5\% of the Persian-only gain. VW-EWC met the Persian criterion. It did slightly worse on both English outcomes than uniform EWC, and the same 29 English blocks regressed under all three penalties.
+
+\begin{minipage}{\linewidth}
+\captionof{table}{\textbf{Final validation at update 490.} \emph{Worse} counts English blocks whose loss exceeded the base value. The last column averages each method's eight largest signed English changes from base. All penalties use $\lambda=0.001$.}\label{tab:weighted}
+\tabstyle
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Method & Persian NLL & Gain retained & English NLL & Worse & Worst eight $\Delta$\\\midrule
+Persian only & 1.725419 & 100.00\% & 2.862602 & 38/64 & $+0.102021$\\
+Uniform EWC & 1.726224 & 99.84\% & 2.840616 & 29/64 & $+0.075710$\\
+Random weights & 1.726125 & 99.86\% & 2.841486 & 29/64 & $+0.076971$\\
+VW-EWC & 1.725787 & 99.93\% & 2.841300 & 29/64 & $+0.076943$\\
+\bottomrule
+\end{tabular*}
+\end{minipage}\par\smallskip
+
+Relative to uniform EWC, VW-EWC increased English NLL by 0.000684 (95\% interval $[0.000131,0.001245]$), or about 0.068\% in perplexity. Against random weighting, the difference was $-0.000186$ (95\% interval $[-0.000553,0.000207]$). The random draw shared eight selected blocks with VW-EWC, twice the expected overlap. Only one random assignment was tested.
+
+\subsection{Early vulnerability and article boundaries}
+I measured the same early loss score on separate validation blocks during the VW-EWC run. These scores never entered the weighting rule. For a randomly chosen pair of validation blocks, one that finished worse than base and one that did not, the early score ranked the first higher in 95.9\% of comparisons (AUROC 0.959).
+
+The final change already includes the early change. A different question is whether the early score predicts the additional change from update 50 to 490. The Spearman rank correlation for this comparison was only 0.049.
+
+\plot[.95]{boundaries}{\textbf{Two outcomes for the same early score.} Each point is one English validation block. Shapes and colors distinguish counts of article-ending tokens. Both axes show NLL differences in nats per target.}
+
+Of 25 blocks without an EOS marker, 23 worsened. The corresponding counts were 6 of 26 with one marker and 0 of 13 with two. Ranking by fewer markers alone gave AUROC 0.906. At equal marker counts, the early score correctly ordered 138 of 166 pairs containing one regression and one non-regression. Pairs reuse blocks. Article length, formatting or topic may explain the association, which emerged after inspecting the results.
+
+\nextpage{Inference and discussion}
+\section{Uncertainty and interpretation}
+\subsection{Paired inference}
+The test split contained 107 Persian and 110 English articles. I sampled articles with replacement 10,000 times within each language. Each replicate used the same articles for every checkpoint, assigning each scored token to its source article. For sampled indices $I$, article loss sums $S_{a,j}$ and target counts $n_j$, the paired difference was
+\begin{equation}
+ \widehat\Delta_{a,b}(I)=
+ \frac{\sum_{j\in I}(S_{a,j}-S_{b,j})}{\sum_{j\in I} n_j}.
+\end{equation}
+The 2.5th and 97.5th percentiles give the interval endpoints. I transformed these endpoints using Eq.~\eqref{eq:ppl} for Figure~\ref{fig:replay_test}. For the weighting experiment, I instead drew 16 groups of four adjacent validation blocks with replacement 30,000 times, recomputing the eight worst changes per method in each draw. Articles can cross group boundaries.
+
+\begin{minipage}{\linewidth}
+\captionof{table}{\textbf{Paired replay test differences in NLL.} Each cell gives the first run minus the second with a 95\% article-bootstrap interval. Negative values favor the first run.}\label{tab:intervals}
+\tabstyle
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Comparison & Persian & English\\\midrule
+0\% vs.\ base & $-0.4632\;[-0.5374,-0.4062]$ & $+0.0167\;[+0.0067,+0.0268]$\\
+10\% vs.\ base & $-0.4413\;[-0.5152,-0.3840]$ & $-0.0624\;[-0.0816,-0.0442]$\\
+20\% vs.\ base & $-0.4287\;[-0.5030,-0.3718]$ & $-0.0830\;[-0.1052,-0.0600]$\\
+10\% vs.\ 0\% & $+0.0219\;[+0.0167,+0.0273]$ & $-0.0791\;[-0.0929,-0.0673]$\\
+20\% vs.\ 0\% & $+0.0345\;[+0.0280,+0.0407]$ & $-0.0997\;[-0.1172,-0.0834]$\\
+20\% vs.\ 10\% & $+0.0126\;[+0.0064,+0.0184]$ & $-0.0206\;[-0.0278,-0.0128]$\\
+\bottomrule
+\end{tabular*}
+\end{minipage}
+
+\subsection{Repeated text and scope}
+A scan for exact 32-token training matches flagged 42 Persian test blocks and one English block. Excluding them preserved the ordering of the replay runs but reduced the estimated Persian-only gain from 0.463 to 0.316 nats. The size of that gain is sensitive to repeated text.
+
+The intervals describe sampling variation conditional on seed 42. They exclude training variation and have no adjustment for multiple comparisons. The study covers a single model and one Wikipedia sample. Generalization to conversation, reasoning and other domains remains open.
+
+\subsection{Conclusion}
+With a fixed token budget, 10\% replay preserved the most Persian gain among the tested rates that improved English test loss. If all optimizer batches must remain Persian, uniform EWC at 0.001 is a promising alternative on validation. The early score ranked vulnerable validation examples well, but pilot-based weighting yielded no clear advantage over random weighting. A rise in loss on observed text need not imply high local sensitivity of the model distribution.
+
+\begingroup
+\titleformat{\section}{\sffamily\bfseries\color{navy}\fontsize{13}{15}\selectfont}{}{0pt}{}
+\titlespacing*{\section}{0pt}{4pt}{2pt}
+\phantomsection\addcontentsline{toc}{section}{References}
+\sffamily\fontsize{9.3}{11.6}\selectfont
+\begin{thebibliography}{4}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{elhady} A. Elhady, E. Agirre and M. Artetxe. 2025. \href{https://aclanthology.org/2025.acl-long.1547/}{Emergent Abilities of Large Language Models under Continued Pre-training for Language Adaptation}. \emph{ACL}.
+\bibitem{qwen} Qwen et al. 2024. \href{https://arxiv.org/abs/2412.15115}{Qwen2.5 Technical Report}. arXiv:2412.15115. \href{https://huggingface.co/Qwen/Qwen2.5-0.5B}{Base checkpoint}.
+\bibitem{wiki} Wikipedia contributors. 2023. \href{https://huggingface.co/datasets/wikimedia/wikipedia}{Wikimedia Wikipedia}. Persian and English editions, 1 November snapshot.
+\bibitem{kirkpatrick} J. Kirkpatrick et al. 2017. \href{https://doi.org/10.1073/pnas.1611835114}{Overcoming catastrophic forgetting in neural networks}. \emph{PNAS}, 114(13), 3521--3526.
+\end{thebibliography}
+\endgroup
+\end{document}

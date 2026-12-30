@@ -1,0 +1,15 @@
+{
+  "base_model": "Qwen/Qwen2.5-0.5B",
+  "dataset": "wikimedia/wikipedia",
+  "languages": ["20231101.fa", "20231101.en"],
+  "seed": 42,
+  "sequence_length": 512,
+  "sequences_per_update": 8,
+  "updates": 490,
+  "english_percent": [0, 10, 20],
+  "optimizer": "AdamW",
+  "learning_rate": 0.00001,
+  "precision": "bf16-mixed",
+  "validation_every": 50,
+  "diagnostic_steps": [0, 123, 245, 368, 490]
+}

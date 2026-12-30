@@ -1,0 +1,106 @@
+{
+  "sources": {
+    "model_revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "dataset_revision": "b04c8d1ceb2f5cd4588862100d08de323dccfbaa",
+    "files": {
+      "fa.parquet": [
+        "20231101.fa/train-00000-of-00004.parquet",
+        "05f900d1af751cfea23d039d1c0d94261a531430b279e8d64fd8698eda76b73e"
+      ],
+      "en.parquet": [
+        "20231101.en/train-00000-of-00041.parquet",
+        "382e7f6f09e488b24793a7f7cfc659879d5a22da2cf2efec6491665f0c019677"
+      ],
+      "model/config.json": [
+        "config.json",
+        "479dcf0c5286339e41ad3992cd08ae88a467c4187587936248e2b7c96283484b"
+      ],
+      "model/tokenizer.json": [
+        "tokenizer.json",
+        "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+      ],
+      "model/model.safetensors": [
+        "model.safetensors",
+        "88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342"
+      ]
+    }
+  },
+  "study": {
+    "base_model": "Qwen/Qwen2.5-0.5B",
+    "dataset": "wikimedia/wikipedia",
+    "languages": [
+      "20231101.fa",
+      "20231101.en"
+    ],
+    "seed": 42,
+    "sequence_length": 512,
+    "sequences_per_update": 8,
+    "updates": 490,
+    "english_percent": [
+      0,
+      10,
+      20
+    ],
+    "optimizer": "AdamW",
+    "learning_rate": 1e-05,
+    "precision": "bf16-mixed",
+    "validation_every": 50,
+    "diagnostic_steps": [
+      0,
+      123,
+      245,
+      368,
+      490
+    ]
+  },
+  "splits": {
+    "fa_train": {
+      "blocks": 3920,
+      "articles": 3264,
+      "tokens": 2007040,
+      "sha256": "bea892e0c643e6468a83b2afd14636e1630d0227d7d7530d13d27109396a9fef"
+    },
+    "fa_validation": {
+      "blocks": 64,
+      "articles": 61,
+      "tokens": 32768,
+      "sha256": "5a4deed627671234811535197825aa85497e0aed192b87fa1c97ed36ddf2d775"
+    },
+    "fa_diagnostic": {
+      "blocks": 8,
+      "articles": 9,
+      "tokens": 4096,
+      "sha256": "9ff93ca0993479e5cd2b2f135ee1864a205385cde63e1cd74964f2b45b3ac793"
+    },
+    "fa_test": {
+      "blocks": 128,
+      "articles": 107,
+      "tokens": 65536,
+      "sha256": "3edda0a2f8b3a8ff7c1d795132ff478045480b186d79cc50e3d7ff2f35f68e84"
+    },
+    "en_train": {
+      "blocks": 784,
+      "articles": 605,
+      "tokens": 401408,
+      "sha256": "e7c66488bae667257fd5ecbe98c43a0e1dc03c52bd817d942a9fef9e5b81e19d"
+    },
+    "en_validation": {
+      "blocks": 64,
+      "articles": 53,
+      "tokens": 32768,
+      "sha256": "cbed705531584d40e7d8fc9735199dd81be506cf459d80d2a48c68fb149a37db"
+    },
+    "en_diagnostic": {
+      "blocks": 8,
+      "articles": 5,
+      "tokens": 4096,
+      "sha256": "0cbf50d3f0cfba80a730074706b56e2078e0d9f088b4adb20c59b76b0a2bea9d"
+    },
+    "en_test": {
+      "blocks": 128,
+      "articles": 110,
+      "tokens": 65536,
+      "sha256": "557a03ec3ecb8ed6ae60372f763ca2d84792eb9d5addd9f65319fe4c79629660"
+    }
+  }
+}
